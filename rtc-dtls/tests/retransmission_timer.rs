@@ -466,7 +466,7 @@ fn immediate_retransmit_respects_maximum_retransmit_limit() -> TestResult {
     let now = start + Duration::from_millis(50);
     // Repeat Client's Flight 3 up to DEFAULT_MAXIMUM_RETRANSMIT_NUMBER + 1 times.
     let mut hit_limit = false;
-    for i in 0..=10 {
+    for i in 0..=20 {
         let client_deadline = client.poll_timeout(&server_addr).expect("client timer");
         client.handle_timeout(server_addr, client_deadline)?;
         let repeat = drain_transmits(&mut client);

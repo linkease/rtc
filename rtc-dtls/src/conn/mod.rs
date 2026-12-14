@@ -57,7 +57,11 @@ pub(crate) const MAX_EARLY_BYTES: usize = 128 * 1024;
 /// so any reply slower than one `retransmit_interval` is fatal. That is almost never what a
 /// caller wants, and it is what `ConfigBuilder::build` accidentally used between P7 and this
 /// constant being introduced.
-pub(crate) const DEFAULT_MAXIMUM_RETRANSMIT_NUMBER: usize = 7;
+// A one-second fixed flight interval makes seven retries too short for fan-out workloads: when
+// dozens of DTLS handshakes start together, a healthy peer can miss that seven-second window.
+// Fifteen retries keep the state machine bounded while tolerating a short scheduling/network
+// stall. Completed handshakes retain their separate bounded last-flight behaviour.
+pub(crate) const DEFAULT_MAXIMUM_RETRANSMIT_NUMBER: usize = 15;
 
 pub(crate) static INVALID_KEYING_LABELS: &[&str] = &[
     "client finished",
